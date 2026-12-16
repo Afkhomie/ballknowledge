@@ -6,15 +6,16 @@ Works with any agent that supports skills (Claude Code, Devin, Codex, Cursor, Ge
 
 ## What it does
 
-- `refresh` pulls live trend data through the [TinyFish](https://agent.tinyfish.ai) CLI into a markdown digest (`digest.md`), with dated snapshots in `history/` and per-source health in `state.json`.
-- Default sources: Google Trends, KnowYourMeme, meme trend trackers, TikTok Discover, plus search queries covering X/Reddit/Instagram/TikTok chatter.
+- `refresh` pulls live trend data into a markdown digest (`digest.md`), with dated snapshots in `history/` and per-source health in `state.json`.
+- Default sources: Google Trends, KnowYourMeme, meme trend trackers, TikTok Discover, Google News + Hacker News RSS feeds, plus search queries covering X/Reddit/Instagram/TikTok chatter.
+- **Two backends:** with the [TinyFish](https://agent.tinyfish.ai) CLI you get full coverage (JS-rendered pages + search). Without it, the tool auto-falls back to direct HTTPS fetches - static trend pages and RSS feeds still work, search queries and JS pages are marked unavailable. Force fallback with `BALLKNOWLEDGE_NO_TINYFISH=1`.
 - Login-walled platforms are covered via TinyFish search and public trend pages; sign a site into a TinyFish browser profile for authenticated access.
-- `sources.json` is fully editable - add your own topics, subreddits' trend pages, or profile URLs.
+- `sources.json` is fully editable - add your own topics, subreddits' trend pages, feeds, or profile URLs.
 
 ## Requirements
 
-- **Node.js ≥ 18** (or bun/tsx - the tool is plain ESM JavaScript)
-- **TinyFish CLI** installed and authenticated: `npm i -g @tiny-fish/cli` then `tinyfish auth login`
+- **Node.js ≥ 18** (or bun/tsx - the tool is plain ESM JavaScript, zero npm dependencies)
+- **Optional: TinyFish CLI** for full coverage: `npm i -g @tiny-fish/cli` then `tinyfish auth login`. Works without it in reduced mode.
 
 ## Install
 
@@ -72,7 +73,7 @@ Flags: `--source <id>` (one source), `--max-chars N` (page extract length, defau
 
 Data lives in `BALLKNOWLEDGE_DATA_DIR` if set, else `~/.claude/LIFEOS/USER/CUSTOMIZATIONS/SKILLS/BallKnowledge/` on LifeOS installs, else `~/.config/ballknowledge/`. Edit `sources.json` there to customize.
 
-Env vars: `BALLKNOWLEDGE_DATA_DIR` (data location), `TINYFISH_BIN` (tinyfish binary path if not on PATH).
+Env vars: `BALLKNOWLEDGE_DATA_DIR` (data location), `TINYFISH_BIN` (tinyfish binary path if not on PATH), `BALLKNOWLEDGE_NO_TINYFISH=1` (force direct-fetch mode).
 
 ## License
 

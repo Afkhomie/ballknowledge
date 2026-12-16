@@ -11,7 +11,7 @@ Maintains a local, refreshable digest of what is trending on the internet - meme
 ## Requirements
 
 - **Node.js ≥ 18** (the tool is plain ESM JavaScript, zero npm dependencies)
-- **[TinyFish CLI](https://agent.tinyfish.ai)** installed and authenticated (`tinyfish auth login` or an API key). It provides the `fetch` and `search` primitives that reach login-walled and JS-rendered sources.
+- **Optional: [TinyFish CLI](https://agent.tinyfish.ai)** installed and authenticated (`tinyfish auth login` or an API key). With it you get full coverage: JS-rendered trend pages plus search queries across X, Reddit, Instagram and TikTok. Without it the tool falls back to direct HTTPS fetches of static pages and RSS feeds - trend pages and news still work, search queries and JS-rendered pages are marked unavailable. Force either mode with `BALLKNOWLEDGE_NO_TINYFISH=1`.
 
 ## Usage
 
@@ -39,15 +39,16 @@ Data dir precedence:
 
 Files the tool manages there:
 
-- `sources.json` - editable source list, created with defaults on first refresh. `pages` entries take `id`/`label`/`url`/`slow`; `query` entries take `id`/`q`. Add your own subreddits' trend pages, topics, or authenticated TinyFish profile URLs.
+- `sources.json` - editable source list, created with defaults on first refresh. Three sections: `pages` (`id`/`label`/`url`/`slow`/`js` - set `js: true` on pages that need a real browser), `feeds` (`id`/`label`/`url` - RSS/Atom feeds, always fetched directly), and `queries` (`id`/`q` - TinyFish search queries, skipped in fallback mode). Add your own topics, trend pages, or authenticated TinyFish profile URLs.
 - `digest.md` - latest digest.
 - `history/digest-<date>.md` - last 14 daily snapshots.
 - `state.json` - per-source health and last refresh timestamp.
 
 ## Source coverage
 
-- **Pages** (via `tinyfish fetch content get`): Google Trends, KnowYourMeme, meme trend trackers, TikTok Discover.
-- **Search** (via `tinyfish search query`): trend chatter across X, Reddit, Instagram, TikTok - this is how the walled gardens are covered, since their post listings don't survive extraction.
+- **Pages** (via `tinyfish fetch content get`, or direct fetch when static): Google Trends, KnowYourMeme, meme trend trackers, TikTok Discover.
+- **Feeds** (direct HTTPS + RSS parsing, works with or without TinyFish): Google News, Hacker News.
+- **Search** (via `tinyfish search query`, TinyFish only): trend chatter across X, Reddit, Instagram, TikTok - this is how the walled gardens are covered, since their post listings don't survive extraction.
 - **Reddit** post listings are JS-rendered and return sidebar-only content through extraction; Reddit signal comes via the search queries instead.
 - For authenticated access to X/Instagram/TikTok, sign a site into a TinyFish browser profile (`tinyfish profile sign-in`) and add its URL to `sources.json`.
 
@@ -60,4 +61,4 @@ Files the tool manages there:
 ## Gotchas
 
 - Trend pages change format without notice; the digest stores raw extracted text, so an odd-looking section usually means the source redesigned.
-- `tinyfish` must be on `PATH`. Override the binary with `TINYFISH_BIN` if needed.
+- `tinyfish` on `PATH` unlocks full coverage; without it the tool runs in direct-fetch mode automatically. Override the binary with `TINYFISH_BIN`, force fallback with `BALLKNOWLEDGE_NO_TINYFISH=1`.
