@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// BallKnowledge trend digest tool — plain Node.js (>=18), no dependencies.
+// BallKnowledge trend digest tool - plain Node.js (>=18), no dependencies.
 // Shells out to the `tinyfish` CLI for fetch/search; writes a markdown digest
 // plus state under the data dir (see DATA_DIR below).
 import { execFileSync } from "node:child_process";
@@ -115,7 +115,7 @@ function cmdRefresh() {
     }
   }
 
-  const digest = `# Ball Knowledge digest — ${stamp}\n\n${sections.join("\n\n")}\n`;
+  const digest = `# Ball Knowledge digest - ${stamp}\n\n${sections.join("\n\n")}\n`;
   mkdirSync(HISTORY_DIR, { recursive: true });
   writeFileSync(DIGEST_FILE, digest);
   const hist = join(HISTORY_DIR, `digest-${stamp.slice(0, 10)}.md`);
